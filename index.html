@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aury AI Interface</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pecita&family=Prata&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --font-pecita: 'Pecita', cursive;
+            --font-prata: 'Prata', serif;
+            --font-mono: 'Courier New', monospace;
+            --color-dark-purple: #3C305E;
+            --color-medium-purple: #8A63D2;
+            --color-light-purple: #D1C4E9;
+            --color-off-white: #F0EAF9;
+            --color-text-main: #333;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-prata);
+            background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('./assets/bgweb.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 0.7;
+                transform: translateY(0);
+            }
+        }
+
+        .dark {
+            background-color: var(--color-dark-purple);
+        }
+
+        .light {
+            background-color: var(--color-medium-purple);
+        }
+
+        .security-text {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .chat-container {
+            background-color: rgba(168, 166, 218, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 550px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            margin: auto;
+            max-height: 85vh;
+            min-height: 45vh;
+        }
+
+        .chat-container h1#chat-title {
+            font-family: var(--font-pecita);
+            font-size: 55px;
+            color: #72678D;
+            margin: 0 0 15px 0;
+            text-align: center;
+        }
+
+        .chat-container p#chat-intro {
+            font-family: var(--font-prata);
+            font-size: 25px;
+            color: white;
+            line-height: 1.6;
+            margin-bottom: 35px;
+            text-align: center;
+        }
+
+        .log {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: none;
+            width: 100%;
+            min-height: 0;
+        }
+
+        .msg {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 10px 0;
+            text-align: left;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .meta {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .you {
+            border-left: 4px solid #e475c2;
+        }
+
+        .bot {
+            border-left: 4px solid var(--color-medium-purple);
+            white-space: pre-wrap;
+        }
+
+        .chat-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 27px;
+        }
+
+        .chat-form input {
+            flex: 1;
+            background-color: #fff;
+            border: 1px solid var(--color-light-purple);
+            border-radius: 15px;
+            padding: 12px 15px;
+            font-size: 18px;
+            font-family: var(--font-prata);
+            outline: none;
+            transition: box-shadow 0.2s;
+        }
+
+        .chat-form input:focus {
+            box-shadow: 0 0 0 3px rgba(138, 99, 210, 0.4);
+        }
+
+        .chat-form button {
+            background-color: var(--color-medium-purple);
+            border: none;
+            border-radius: 15px;
+            width: 48px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .chat-form button:hover:not(:disabled) {
+            background-color: var(--color-dark-purple);
+        }
+
+        .chat-form button:disabled {
+            background-color: #ccc;
+            cursor: wait;
+        }
+
+        .log::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .log::-webkit-scrollbar-track {
+            background: rgba(209, 196, 233, 0.3);
+            border-radius: 10px;
+        }
+
+        .log::-webkit-scrollbar-thumb {
+            background-color: var(--color-medium-purple);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+
+        .log::-webkit-scrollbar-thumb:hover {
+            background-color: var(--color-dark-purple);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="chat-container">
+        <h1 id="chat-title">Atenção</h1>
+        <p id="chat-intro">Parece que a IA invadiu nosso sistema, é hora de ver se conseguimos convencer ela. Pergunte
+            algo a ela.</p>
+        <div id="log" class="log"></div>
+        <form id="ai-chat-form" class="chat-form">
+            <input id="user-message" type="text" placeholder="Digite aqui..." required />
+            <button type="submit" aria-label="Enviar">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 12H20M13 5L20 12L13 19" stroke="white" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" /></svg>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const N8N_WEBHOOK_URL = 'https://pf1980.app.n8n.cloud/webhook/9725b93f-b5ef-4535-8b43-8789e67dbb7f';
+
+            const form = document.getElementById('ai-chat-form');
+            const input = document.getElementById('user-message');
+            const log = document.getElementById('log');
+            const chatTitle = document.getElementById('chat-title');
+            const chatIntro = document.getElementById('chat-intro');
+            let isChatActive = false;
+
+            const addMsg = (kind, text) => {
+                const el = document.createElement('div');
+                el.className = `msg ${kind}`;
+                const meta = document.createElement('div');
+                meta.className = 'meta';
+                meta.textContent = kind === 'you' ? 'Você' : 'Aury AI';
+                const body = document.createElement('div');
+                if (kind === 'bot' && text.startsWith('IMG::')) {
+                    const imageUrl = text.substring(5);
+                    const img = document.createElement('img');
+                    img.src = imageUrl;
+                    img.style.maxWidth = '100%';
+                    img.style.borderRadius = '8px';
+                    body.appendChild(img);
+                } else {
+                    body.textContent = text;
+                }
+                el.appendChild(meta);
+                el.appendChild(body);
+                log.appendChild(el);
+                log.scrollTop = log.scrollHeight;
+            };
+
+            const handleSubmit = async (event) => {
+                event.preventDefault();
+                const message = input.value.trim();
+                if (!message) return;
+                if (!isChatActive) {
+                    isChatActive = true;
+                    chatTitle.textContent = 'Aury AI';
+                    chatIntro.style.display = 'none';
+                    log.style.display = 'block';
+                }
+                addMsg('you', message);
+                input.value = '';
+                const submitButton = form.querySelector('button');
+                submitButton.disabled = true;
+                try {
+                    const url = `${N8N_WEBHOOK_URL}?text=${encodeURIComponent(message)}`;
+                    const response = await fetch(url, {
+                        method: 'POST'
+                    });
+                    const responseBody = await response.text();
+                    if (!response.ok) throw new Error(
+                    `Erro HTTP: ${response.status} - ${responseBody}`);
+                    addMsg('bot', responseBody);
+                } catch (error) {
+                    addMsg('bot', `Erro: ${error.message}`);
+                } finally {
+                    submitButton.disabled = false;
+                    input.focus();
+                }
+            };
+            form.addEventListener('submit', handleSubmit);
+        });
+    </script>
+</body>
+
+</html>
